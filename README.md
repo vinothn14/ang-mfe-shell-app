@@ -52,4 +52,4 @@ Create two separate Vercel projects pointing to this same Git repository, using 
 - **Output Directory**: `dist/shell/browser`
 - **Config Reference**: [`projects/shell/vercel.json`](projects/shell/vercel.json) (SPA rewrite `/(.*)` -> `/index.html` so refreshing `/notes` never returns 404)
 
-> **Note on Environment Manifests**: `projects/shell/src/main.ts` automatically loads `/federation.manifest.json` on `localhost` / `127.0.0.1` and `/federation.manifest.prod.json` (`https://ang-mfe-remote-notes.vercel.app/remoteEntry.json`) in production.
+> **Note on Environment Manifests**: `projects/shell/src/main.ts` automatically loads `/federation.manifest.json` on `localhost` / `127.0.0.1` and `/federation.manifest.prod.json` (`https://ang-mfe-shell-app-remote-notes.vercel.app/remoteEntry.json`) in production.

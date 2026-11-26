@@ -22,6 +22,6 @@ export class HomeComponent {
   protected readonly remoteManifestUrl = computed(() =>
     this.isLocal()
       ? 'http://localhost:4201/remoteEntry.json'
-      : 'https://ang-mfe-remote-notes.vercel.app/remoteEntry.json'
+      : 'https://ang-mfe-shell-app-remote-notes.vercel.app/remoteEntry.json'
   );
 }
