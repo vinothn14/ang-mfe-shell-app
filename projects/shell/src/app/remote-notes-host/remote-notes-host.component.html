@@ -1,0 +1,21 @@
+@if (loading()) {
+  <div class="status-card">
+    <p class="status-text">Loading Quick Notes remote...</p>
+  </div>
+}
+
+@if (errorMessage(); as error) {
+  <section class="fallback-card" role="alert">
+    <h2>Remote Unavailable</h2>
+    <p class="fallback-description">
+      Could not load the <code>remote-notes</code> micro-frontend. Make sure the
+      remote server is running and accessible.
+    </p>
+    <p class="fallback-detail">{{ error }}</p>
+    <button type="button" class="btn-retry" (click)="loadRemote()">
+      Retry
+    </button>
+  </section>
+}
+
+<ng-container #remoteOutlet />

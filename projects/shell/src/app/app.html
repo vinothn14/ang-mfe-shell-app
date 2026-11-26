@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a routerLink="/" class="brand">Angular MFE Shell</a>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Home
+      </a>
+      <a routerLink="/notes" routerLinkActive="active">Notes</a>
+    </nav>
+
+    <span
+      class="env-badge"
+      [class.local]="isLocal()"
+      [class.prod]="!isLocal()"
+    >
+      {{ isLocal() ? 'Local Manifest' : 'Production Manifest' }}
+    </span>
+  </div>
+</header>
+
+<main class="page-content">
+  <router-outlet />
+</main>

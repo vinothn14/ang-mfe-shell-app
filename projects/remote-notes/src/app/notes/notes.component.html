@@ -1,0 +1,45 @@
+<section class="notes-card">
+  <header class="notes-header">
+    <div>
+      <p class="eyebrow">Remote Micro-Frontend</p>
+      <h2>Quick Notes</h2>
+    </div>
+    <span class="counter-pill" aria-live="polite">
+      {{ noteCount() }} {{ noteCount() === 1 ? 'note' : 'notes' }}
+    </span>
+  </header>
+
+  <form class="note-form" (submit)="$event.preventDefault(); addNote()">
+    <input
+      type="text"
+      class="note-input"
+      placeholder="Write a quick note..."
+      [value]="draftNote()"
+      (input)="onDraftInput($event)"
+      aria-label="New note"
+    />
+    <button type="submit" class="btn-primary" [disabled]="!draftNote().trim()">
+      Add Note
+    </button>
+  </form>
+
+  @if (notes().length === 0) {
+    <p class="empty-state">No notes yet. Add one above to get started.</p>
+  } @else {
+    <ul class="notes-list">
+      @for (note of notes(); track $index) {
+        <li class="note-item">
+          <span class="note-text">{{ note }}</span>
+          <button
+            type="button"
+            class="btn-delete"
+            (click)="deleteNote($index)"
+            aria-label="Delete note"
+          >
+            Delete
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

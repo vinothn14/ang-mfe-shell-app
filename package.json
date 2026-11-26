@@ -1,0 +1,42 @@
+{
+  "name": "ang-mfe-shell-app",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "start:shell": "ng serve shell --port 4200",
+    "start:remote": "ng serve remote-notes --port 4201",
+    "start:all": "concurrently \"npm run start:remote\" \"npm run start:shell\"",
+    "build:shell": "ng build shell",
+    "build:remote": "ng build remote-notes",
+    "build:all": "npm run build:remote && npm run build:shell"
+  },
+  "private": true,
+  "packageManager": "npm@12.2.2",
+  "dependencies": {
+    "@angular/common": "^22.1.0",
+    "@angular/compiler": "^22.1.0",
+    "@angular/core": "^22.1.0",
+    "@angular/forms": "^22.1.0",
+    "@angular/platform-browser": "^22.1.0",
+    "@angular/router": "^22.1.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "es-module-shims": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular-architects/native-federation": "^22.2.5",
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.1.6",
+    "@angular/compiler-cli": "^22.1.0",
+    "concurrently": "^10.0.7",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0",
+    "@softarc/native-federation-orchestrator": "^4.10.0"
+  }
+}

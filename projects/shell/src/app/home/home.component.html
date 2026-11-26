@@ -1,0 +1,28 @@
+<section class="welcome-card">
+  <p class="eyebrow">Angular 22 + Native Federation</p>
+  <h1>Shell Host Application</h1>
+  <p class="description">
+    This host application dynamically loads independent micro-frontends at
+    runtime using <code>&#64;angular-architects/native-federation</code> and the
+    esbuild Application Builder.
+  </p>
+
+  <div class="manifest-box">
+    <div class="manifest-row">
+      <span class="label">Environment Mode</span>
+      <span class="value">{{ isLocal() ? 'Local Development' : 'Production (Vercel)' }}</span>
+    </div>
+    <div class="manifest-row">
+      <span class="label">Manifest File</span>
+      <code>{{ manifestFile() }}</code>
+    </div>
+    <div class="manifest-row">
+      <span class="label">Active Remote URL</span>
+      <code>{{ remoteManifestUrl() }}</code>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a routerLink="/notes" class="btn-primary">Open Quick Notes Remote</a>
+  </div>
+</section>

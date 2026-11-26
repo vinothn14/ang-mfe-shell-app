@@ -1,0 +1,60 @@
+.status-card,
+.fallback-card {
+  max-width: 640px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.75rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.status-text {
+  margin: 0;
+  color: #475569;
+  text-align: center;
+}
+
+.fallback-card {
+  border-color: #fecaca;
+  background: #fffafb;
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    color: #991b1b;
+  }
+
+  .fallback-description {
+    margin: 0 0 0.75rem;
+    color: #475569;
+    line-height: 1.5;
+  }
+
+  .fallback-detail {
+    margin: 0 0 1.25rem;
+    padding: 0.65rem 0.85rem;
+    background: #fef2f2;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.825rem;
+    color: #b91c1c;
+    word-break: break-word;
+  }
+}
+
+.btn-retry {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: #b91c1c;
+  }
+}
