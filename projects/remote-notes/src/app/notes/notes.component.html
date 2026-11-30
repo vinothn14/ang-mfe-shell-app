@@ -9,32 +9,85 @@
     </span>
   </header>
 
+  @if (error(); as errorMessage) {
+    <div class="error-banner" role="alert">
+      <p class="error-text">{{ errorMessage }}</p>
+      <button type="button" class="btn-retry" (click)="retryLoad()">
+        Retry
+      </button>
+    </div>
+  }
+
   <form class="note-form" (submit)="$event.preventDefault(); addNote()">
-    <input
-      type="text"
-      class="note-input"
-      placeholder="Write a quick note..."
+    <label class="sr-only" for="new-note-input">New note</label>
+    <textarea
+      id="new-note-input"
+      class="note-textarea"
+      rows="3"
+      [attr.maxlength]="maxNoteLength"
+      placeholder="Write a quick note... (Ctrl+Enter to add)"
       [value]="draftNote()"
       (input)="onDraftInput($event)"
+      (keydown)="onDraftKeydown($event)"
       aria-label="New note"
-    />
-    <button type="submit" class="btn-primary" [disabled]="!draftNote().trim()">
-      Add Note
-    </button>
+      aria-describedby="note-char-counter"
+    ></textarea>
+    <div class="form-footer">
+      <span
+        id="note-char-counter"
+        class="char-counter"
+        [class.near-limit]="draftLength() >= 450"
+        aria-live="polite"
+      >
+        {{ draftLength() }} / {{ maxNoteLength }}
+      </span>
+      <button type="submit" class="btn-primary" [disabled]="!canSubmit()">
+        {{ saving() ? 'Saving...' : 'Add Note' }}
+      </button>
+    </div>
   </form>
 
-  @if (notes().length === 0) {
+  <div class="search-row">
+    <label class="sr-only" for="notes-search-input">Search notes</label>
+    <input
+      id="notes-search-input"
+      type="search"
+      class="search-input"
+      placeholder="Search notes..."
+      [value]="searchQuery()"
+      (input)="onSearchInput($event)"
+      aria-label="Search notes"
+    />
+  </div>
+
+  @if (loading()) {
+    <p class="empty-state" aria-live="polite">Loading notes...</p>
+  } @else if (notes().length === 0) {
     <p class="empty-state">No notes yet. Add one above to get started.</p>
+  } @else if (filteredNotes().length === 0) {
+    <p class="empty-state">No matches for "{{ searchQuery().trim() }}".</p>
   } @else {
     <ul class="notes-list">
-      @for (note of notes(); track $index) {
-        <li class="note-item">
-          <span class="note-text">{{ note }}</span>
+      @for (note of filteredNotes(); track note.id) {
+        <li class="note-item" [class.is-pending]="note.pending">
+          <div class="note-body">
+            <p class="note-text">{{ note.content }}</p>
+            <div class="note-meta">
+              @if (note.pending) {
+                <span class="pending-badge" aria-live="polite">saving...</span>
+              } @else {
+                <time class="note-time" [attr.datetime]="note.created_at">
+                  {{ formatTimestamp(note.created_at) }}
+                </time>
+              }
+            </div>
+          </div>
           <button
             type="button"
             class="btn-delete"
-            (click)="deleteNote($index)"
-            aria-label="Delete note"
+            [disabled]="note.pending"
+            (click)="deleteNote(note)"
+            [attr.aria-label]="'Delete note: ' + note.content"
           >
             Delete
           </button>

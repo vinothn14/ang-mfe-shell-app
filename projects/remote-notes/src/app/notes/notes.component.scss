@@ -40,16 +40,57 @@
   border-radius: 999px;
 }
 
-.note-form {
+.error-banner {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
 }
 
-.note-input {
-  flex: 1;
+.error-text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #991b1b;
+  word-break: break-word;
+}
+
+.btn-retry {
+  flex-shrink: 0;
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.825rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: #b91c1c;
+  }
+}
+
+.note-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-bottom: 1rem;
+}
+
+.note-textarea,
+.search-input {
+  width: 100%;
+  box-sizing: border-box;
   padding: 0.65rem 0.875rem;
+  font-family: inherit;
   font-size: 0.95rem;
+  color: #0f172a;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   outline: none;
@@ -60,12 +101,35 @@
   }
 }
 
+.note-textarea {
+  resize: vertical;
+  min-height: 4.75rem;
+  line-height: 1.45;
+}
+
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.char-counter {
+  font-size: 0.8rem;
+  color: #64748b;
+
+  &.near-limit {
+    color: #b45309;
+    font-weight: 600;
+  }
+}
+
 .btn-primary {
   background: #4f46e5;
   color: #ffffff;
   border: none;
   border-radius: 8px;
-  padding: 0.65rem 1.15rem;
+  padding: 0.6rem 1.15rem;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -79,6 +143,10 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+}
+
+.search-row {
+  margin-bottom: 1rem;
 }
 
 .empty-state {
@@ -102,21 +170,49 @@
 
 .note-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+
+  &.is-pending {
+    opacity: 0.72;
+    border-style: dashed;
+    border-color: #a5b4fc;
+  }
+}
+
+.note-body {
+  min-width: 0;
+  flex: 1;
 }
 
 .note-text {
+  margin: 0 0 0.25rem;
   color: #1e293b;
+  white-space: pre-wrap;
   word-break: break-word;
 }
 
+.note-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.pending-badge {
+  color: #4338ca;
+  font-weight: 600;
+}
+
 .btn-delete {
+  flex-shrink: 0;
   background: transparent;
   color: #dc2626;
   border: 1px solid #fecaca;
@@ -127,7 +223,24 @@
   cursor: pointer;
   transition: background-color 0.15s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: #fef2f2;
   }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
