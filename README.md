@@ -53,3 +53,15 @@ Create two separate Vercel projects pointing to this same Git repository, using 
 - **Config Reference**: [`projects/shell/vercel.json`](projects/shell/vercel.json) (SPA rewrite `/(.*)` -> `/index.html` so refreshing `/notes` never returns 404)
 
 > **Note on Environment Manifests**: `projects/shell/src/main.ts` automatically loads `/federation.manifest.json` on `localhost` / `127.0.0.1` and `/federation.manifest.prod.json` (`https://ang-mfe-shell-app-remote-notes.vercel.app/remoteEntry.json`) in production.
+
+## Notes API (`/api/notes`)
+
+Serverless endpoint at [`api/notes.js`](api/notes.js) (placed at the repository root because the `ang-mfe-remote-notes` Vercel project leaves **Root Directory** blank) that proxies `remote-notes` persistence to Supabase using the server-side `SUPABASE_SERVICE_ROLE_KEY`.
+
+Every request must include an `x-workspace-id` header containing a valid UUID (v1–v5).
+
+- **`GET /api/notes`**: Returns up to 50 notes for the workspace, ordered newest first (`[{ id, content, created_at }]`).
+- **`POST /api/notes`**: Creates a note from JSON body `{ "content": "..." }` (1–500 characters; max 50 notes per workspace, returns `201` with `{ id, content, created_at }`).
+- **`DELETE /api/notes?id=<note-uuid>`**: Deletes the matching note belonging to the workspace (`204 No Content`).
+
+Required Vercel environment variables for `ang-mfe-remote-notes` (see [`.env.example`](.env.example)): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ALLOWED_ORIGINS`.
