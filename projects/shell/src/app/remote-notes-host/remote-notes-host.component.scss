@@ -58,3 +58,23 @@
     background: #b91c1c;
   }
 }
+
+.telemetry-footer {
+  max-width: 640px;
+  margin: 0.75rem auto 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.telemetry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}

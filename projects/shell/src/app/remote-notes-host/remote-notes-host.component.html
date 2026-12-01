@@ -19,3 +19,15 @@
 }
 
 <ng-container #remoteOutlet />
+
+@if (loadMetrics(); as metrics) {
+  <footer class="telemetry-footer" aria-live="polite">
+    <span class="telemetry-pill">
+      Remote loaded in {{ metrics.totalMs }}ms
+      @if (metrics.remoteEntryMs !== null) {
+        · entry {{ metrics.remoteEntryMs }}ms
+      }
+      · mount {{ metrics.mountMs }}ms
+    </span>
+  </footer>
+}
