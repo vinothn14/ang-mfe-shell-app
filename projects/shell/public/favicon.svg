@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="mfe-remote-grad" x1="15" y1="7" x2="26" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#20C8F5" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="#0C1526" />
+  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" stroke="#1E3A5F" stroke-opacity="0.6" />
+  <path
+    d="M12 7.5H9.75C7.955 7.5 6.5 8.955 6.5 10.75V22.25C6.5 24.045 7.955 25.5 9.75 25.5H21.25C23.045 25.5 24.5 24.045 24.5 22.25V20"
+    stroke="#2878FF"
+    stroke-width="2.5"
+    stroke-linecap="round"
+  />
+  <path
+    d="M11.5 18V12.5H14.5M14 20.5H19.5V17.5"
+    stroke="#2878FF"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.85"
+  />
+  <circle cx="11.5" cy="20.5" r="2.25" fill="#10B981" />
+  <rect x="14.5" y="6.5" width="11" height="11" rx="2.75" fill="url(#mfe-remote-grad)" />
+  <rect x="17.5" y="9.5" width="5" height="5" rx="1.25" fill="#0C1526" fill-opacity="0.35" />
+</svg>
