@@ -13,15 +13,40 @@ export class NotesComponent implements OnInit {
   protected readonly notes = this.notesService.notes;
   protected readonly loading = this.notesService.loading;
   protected readonly error = this.notesService.error;
+  protected readonly success = this.notesService.success;
   protected readonly saving = this.notesService.saving;
+  protected readonly updatingId = this.notesService.updatingId;
 
   protected readonly draftNote = signal('');
   protected readonly searchQuery = signal('');
+  protected readonly editingNoteId = signal<string | null>(null);
+  protected readonly editContent = signal('');
 
   protected readonly draftLength = computed(() => this.draftNote().length);
+  protected readonly editLength = computed(() => this.editContent().length);
+  protected readonly isUpdating = computed(() => this.updatingId() !== null);
   protected readonly canSubmit = computed(() => {
     const trimmedLength = this.draftNote().trim().length;
     return trimmedLength >= 1 && trimmedLength <= this.maxNoteLength && !this.saving();
+  });
+
+  protected readonly canSaveEdit = computed(() => {
+    const editingId = this.editingNoteId();
+    if (!editingId || this.updatingId() === editingId) {
+      return false;
+    }
+
+    const original = this.notes().find((note) => note.id === editingId);
+    if (!original) {
+      return false;
+    }
+
+    const trimmed = this.editContent().trim();
+    return (
+      trimmed.length >= 1 &&
+      trimmed.length <= this.maxNoteLength &&
+      trimmed !== original.content.trim()
+    );
   });
 
   protected readonly filteredNotes = computed(() => {
@@ -71,9 +96,77 @@ export class NotesComponent implements OnInit {
     }
   }
 
-  protected deleteNote(note: Note): void {
-    if (note.pending) {
+  protected startEdit(note: Note): void {
+    if (note.pending || this.isUpdating()) {
       return;
+    }
+
+    this.editingNoteId.set(note.id);
+    this.editContent.set(note.content);
+
+    if (typeof document !== 'undefined') {
+      setTimeout(() => {
+        const el = document.getElementById(`edit-note-${note.id}`);
+        if (el instanceof HTMLTextAreaElement) {
+          el.focus();
+          el.setSelectionRange(el.value.length, el.value.length);
+        }
+      });
+    }
+  }
+
+  protected cancelEdit(): void {
+    if (this.isUpdating()) {
+      return;
+    }
+
+    this.editingNoteId.set(null);
+    this.editContent.set('');
+  }
+
+  protected onEditInput(event: Event): void {
+    const textarea = event.target as HTMLTextAreaElement;
+    this.editContent.set(textarea.value);
+  }
+
+  protected onEditKeydown(event: KeyboardEvent, note: Note): void {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      if (this.canSaveEdit()) {
+        void this.saveEdit(note);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.cancelEdit();
+    }
+  }
+
+  protected async saveEdit(note: Note): Promise<void> {
+    if (!this.canSaveEdit() || this.editingNoteId() !== note.id) {
+      return;
+    }
+
+    const ok = await this.notesService.update(note.id, this.editContent());
+    if (ok) {
+      this.editingNoteId.set(null);
+      this.editContent.set('');
+    }
+  }
+
+  protected dismissSuccess(): void {
+    this.notesService.clearSuccess();
+  }
+
+  protected deleteNote(note: Note): void {
+    if (note.pending || this.updatingId() === note.id) {
+      return;
+    }
+    if (this.editingNoteId() === note.id) {
+      this.editingNoteId.set(null);
+      this.editContent.set('');
     }
     void this.notesService.remove(note.id);
   }

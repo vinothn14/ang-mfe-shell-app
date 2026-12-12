@@ -22,7 +22,7 @@ function setCors(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-workspace-id');
 }
 
@@ -36,6 +36,14 @@ function supabase(path, init = {}) {
       ...init.headers,
     },
   });
+}
+
+function parseContent(body) {
+  const content = String(body?.content ?? '').trim();
+  if (content.length < 1 || content.length > 500) {
+    return null;
+  }
+  return content;
 }
 
 module.exports = async function handler(req, res) {
@@ -60,8 +68,8 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      const content = String(req.body?.content ?? '').trim();
-      if (content.length < 1 || content.length > 500) {
+      const content = parseContent(req.body);
+      if (!content) {
         return res.status(400).json({ error: 'Content must be 1-500 characters' });
       }
 
@@ -82,6 +90,33 @@ module.exports = async function handler(req, res) {
       if (!r.ok) throw new Error(`Supabase ${r.status}`);
       const [created] = await r.json();
       return res.status(201).json(created);
+    }
+
+    if (req.method === 'PATCH') {
+      const id = String(req.query?.id ?? req.body?.id ?? '');
+      if (!UUID_RE.test(id)) {
+        return res.status(400).json({ error: 'Invalid note id' });
+      }
+
+      const content = parseContent(req.body);
+      if (!content) {
+        return res.status(400).json({ error: 'Content must be 1-500 characters' });
+      }
+
+      const r = await supabase(
+        `notes?id=eq.${id}&workspace_id=eq.${workspaceId}&select=id,content,created_at`,
+        {
+          method: 'PATCH',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({ content }),
+        }
+      );
+      if (!r.ok) throw new Error(`Supabase ${r.status}`);
+      const [updated] = await r.json();
+      if (!updated) {
+        return res.status(404).json({ error: 'Note not found' });
+      }
+      return res.status(200).json(updated);
     }
 
     if (req.method === 'DELETE') {

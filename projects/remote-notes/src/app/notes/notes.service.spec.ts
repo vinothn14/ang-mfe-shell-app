@@ -69,4 +69,114 @@ describe('NotesService', () => {
     expect(service.notes()).toEqual([]);
     expect(service.error()).toBe('Note limit reached. Delete one first.');
   });
+
+  it('updates a note on PATCH success, tracks updatingId, and sets success notification', async () => {
+    const originalNote: Note = {
+      id: '22222222-2222-4222-8222-222222222222',
+      content: 'Original note',
+      created_at: '2026-11-30T10:00:00.000Z',
+    };
+    const updatedNote: Note = {
+      ...originalNote,
+      content: 'Updated note',
+    };
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify([originalNote]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    await service.load();
+
+    let resolvePatch!: (value: Response) => void;
+    const patchPromise = new Promise<Response>((resolve) => {
+      resolvePatch = resolve;
+    });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(patchPromise);
+
+    const updatePromise = service.update(originalNote.id, '  Updated note  ');
+
+    expect(service.updatingId()).toBe(originalNote.id);
+
+    resolvePatch(
+      new Response(JSON.stringify(updatedNote), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    const ok = await updatePromise;
+
+    expect(ok).toBe(true);
+    expect(service.updatingId()).toBeNull();
+    expect(service.error()).toBeNull();
+    expect(service.success()).toBe('Note updated.');
+    expect(service.notes()).toEqual([updatedNote]);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringContaining(`?id=${originalNote.id}`),
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({ content: 'Updated note' }),
+      }),
+    );
+  });
+
+  it('rejects empty or unchanged content without calling fetch', async () => {
+    const originalNote: Note = {
+      id: '33333333-3333-4333-8333-333333333333',
+      content: 'Existing note',
+      created_at: '2026-11-30T10:00:00.000Z',
+    };
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify([originalNote]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    await service.load();
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    fetchSpy.mockClear();
+
+    const emptyOk = await service.update(originalNote.id, '   ');
+    expect(emptyOk).toBe(false);
+    expect(service.error()).toBe('Note must be between 1 and 500 characters.');
+
+    const unchangedOk = await service.update(originalNote.id, '  Existing note  ');
+    expect(unchangedOk).toBe(false);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('preserves original note and sets error on PATCH failure', async () => {
+    const originalNote: Note = {
+      id: '44444444-4444-4444-8444-444444444444',
+      content: 'Keep me',
+      created_at: '2026-11-30T10:00:00.000Z',
+    };
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify([originalNote]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    await service.load();
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: 'Note not found' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    const ok = await service.update(originalNote.id, 'New text');
+
+    expect(ok).toBe(false);
+    expect(service.updatingId()).toBeNull();
+    expect(service.success()).toBeNull();
+    expect(service.error()).toBe('Note not found');
+    expect(service.notes()).toEqual([originalNote]);
+  });
 });

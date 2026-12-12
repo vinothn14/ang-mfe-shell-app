@@ -18,6 +18,20 @@
     </div>
   }
 
+  @if (success(); as successMessage) {
+    <div class="success-banner" role="status" aria-live="polite">
+      <p class="success-text">{{ successMessage }}</p>
+      <button
+        type="button"
+        class="btn-dismiss"
+        (click)="dismissSuccess()"
+        aria-label="Dismiss notification"
+      >
+        &times;
+      </button>
+    </div>
+  }
+
   <form class="note-form" (submit)="$event.preventDefault(); addNote()">
     <label class="sr-only" for="new-note-input">New note</label>
     <textarea
@@ -69,28 +83,102 @@
   } @else {
     <ul class="notes-list">
       @for (note of filteredNotes(); track note.id) {
-        <li class="note-item" [class.is-pending]="note.pending">
-          <div class="note-body">
-            <p class="note-text">{{ note.content }}</p>
-            <div class="note-meta">
-              @if (note.pending) {
-                <span class="pending-badge" aria-live="polite">saving...</span>
-              } @else {
-                <time class="note-time" [attr.datetime]="note.created_at">
-                  {{ formatTimestamp(note.created_at) }}
-                </time>
-              }
+        <li
+          class="note-item"
+          [class.is-pending]="note.pending"
+          [class.is-editing]="editingNoteId() === note.id"
+        >
+          @if (editingNoteId() === note.id) {
+            <form class="edit-form" (submit)="$event.preventDefault(); saveEdit(note)">
+              <label class="sr-only" [attr.for]="'edit-note-' + note.id">Edit note</label>
+              <textarea
+                [id]="'edit-note-' + note.id"
+                class="note-textarea edit-textarea"
+                rows="3"
+                [attr.maxlength]="maxNoteLength"
+                [disabled]="updatingId() === note.id"
+                [value]="editContent()"
+                (input)="onEditInput($event)"
+                (keydown)="onEditKeydown($event, note)"
+                aria-label="Edit note"
+                [attr.aria-describedby]="'edit-char-counter-' + note.id"
+              ></textarea>
+              <div class="edit-footer">
+                <span
+                  [id]="'edit-char-counter-' + note.id"
+                  class="char-counter"
+                  [class.near-limit]="editLength() >= 450"
+                  aria-live="polite"
+                >
+                  {{ editLength() }} / {{ maxNoteLength }}
+                </span>
+                <div class="edit-actions">
+                  <button
+                    type="button"
+                    class="btn-cancel"
+                    [disabled]="updatingId() === note.id"
+                    (click)="cancelEdit()"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn-save"
+                    [disabled]="!canSaveEdit()"
+                  >
+                    {{ updatingId() === note.id ? 'Saving...' : 'Save' }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          } @else {
+            <div class="note-body">
+              <p class="note-text">{{ note.content }}</p>
+              <div class="note-meta">
+                @if (note.pending) {
+                  <span class="pending-badge" aria-live="polite">saving...</span>
+                } @else {
+                  <time class="note-time" [attr.datetime]="note.created_at">
+                    {{ formatTimestamp(note.created_at) }}
+                  </time>
+                }
+              </div>
             </div>
-          </div>
-          <button
-            type="button"
-            class="btn-delete"
-            [disabled]="note.pending"
-            (click)="deleteNote(note)"
-            [attr.aria-label]="'Delete note: ' + note.content"
-          >
-            Delete
-          </button>
+            <div class="note-actions">
+              <button
+                type="button"
+                class="btn-edit"
+                [disabled]="note.pending || isUpdating()"
+                (click)="startEdit(note)"
+                [attr.aria-label]="'Edit note: ' + note.content"
+                title="Edit note"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn-delete"
+                [disabled]="note.pending || updatingId() === note.id"
+                (click)="deleteNote(note)"
+                [attr.aria-label]="'Delete note: ' + note.content"
+              >
+                Delete
+              </button>
+            </div>
+          }
         </li>
       }
     </ul>

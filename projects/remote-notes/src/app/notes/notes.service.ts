@@ -21,17 +21,23 @@ export class NotesService {
   private readonly _notes = signal<Note[]>([]);
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
+  private readonly _success = signal<string | null>(null);
   private readonly _saving = signal(false);
+  private readonly _updatingId = signal<string | null>(null);
+  private successTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly notes = this._notes.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
+  readonly success = this._success.asReadonly();
   readonly saving = this._saving.asReadonly();
+  readonly updatingId = this._updatingId.asReadonly();
   readonly workspaceId = this.resolveWorkspaceId();
 
   async load(): Promise<void> {
     this._loading.set(true);
     this._error.set(null);
+    this.clearSuccess();
 
     try {
       const response = await fetch(this.apiUrl, {
@@ -62,6 +68,7 @@ export class NotesService {
     }
 
     this._error.set(null);
+    this.clearSuccess();
     this._saving.set(true);
 
     const tempId = `tmp-${this.createUuid()}`;
@@ -115,6 +122,7 @@ export class NotesService {
 
     const target = current[originalIndex];
     this._error.set(null);
+    this.clearSuccess();
     this._notes.update((items) => items.filter((item) => item.id !== id));
 
     try {
@@ -142,8 +150,73 @@ export class NotesService {
     }
   }
 
+  async update(id: string, content: string): Promise<boolean> {
+    if (id.startsWith('tmp-')) {
+      return false;
+    }
+
+    const trimmed = content.trim();
+    if (trimmed.length < 1 || trimmed.length > MAX_NOTE_LENGTH) {
+      this._error.set(`Note must be between 1 and ${MAX_NOTE_LENGTH} characters.`);
+      return false;
+    }
+
+    const existing = this._notes().find((item) => item.id === id);
+    if (!existing || trimmed === existing.content.trim()) {
+      return false;
+    }
+
+    this._error.set(null);
+    this.clearSuccess();
+    this._updatingId.set(id);
+
+    try {
+      const response = await fetch(`${this.apiUrl}?id=${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-workspace-id': this.workspaceId,
+        },
+        body: JSON.stringify({ content: trimmed }),
+      });
+
+      if (!response.ok) {
+        throw new Error(await this.extractErrorMessage(response, 'Failed to update note.'));
+      }
+
+      const updated = (await response.json()) as Note;
+      this._notes.update((items) =>
+        items.map((item) => (item.id === id ? updated : item)),
+      );
+      this.showSuccess('Note updated.');
+      return true;
+    } catch (err) {
+      this._error.set(this.toReadableError(err, 'Failed to update note.'));
+      return false;
+    } finally {
+      this._updatingId.set(null);
+    }
+  }
+
+  clearSuccess(): void {
+    if (this.successTimer !== null) {
+      clearTimeout(this.successTimer);
+      this.successTimer = null;
+    }
+    this._success.set(null);
+  }
+
   retry(): Promise<void> {
     return this.load();
+  }
+
+  private showSuccess(message: string): void {
+    this.clearSuccess();
+    this._success.set(message);
+    this.successTimer = setTimeout(() => {
+      this._success.set(null);
+      this.successTimer = null;
+    }, 3500);
   }
 
   private resolveWorkspaceId(): string {
