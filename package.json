@@ -9,6 +9,7 @@
     "test": "ng test",
     "start:shell": "ng serve shell --port 4200",
     "start:remote": "ng serve remote-notes --port 4201",
+    "start:backend": "node --watch --env-file=.env.local scripts/notes-dev.cjs",
     "start:all": "concurrently \"npm run start:remote\" \"npm run start:shell\"",
     "build:shell": "ng build shell",
     "build:remote": "ng build remote-notes",

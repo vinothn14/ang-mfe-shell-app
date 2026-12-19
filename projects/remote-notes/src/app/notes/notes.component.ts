@@ -19,6 +19,9 @@ export class NotesComponent implements OnInit {
 
   protected readonly draftNote = signal('');
   protected readonly searchQuery = signal('');
+  protected readonly sortOrder = signal<'newest' | 'oldest' | 'updated'>('newest');
+  protected readonly deleteTarget = signal<Note | null>(null);
+  private deleteTrigger?: HTMLButtonElement;
   protected readonly editingNoteId = signal<string | null>(null);
   protected readonly editContent = signal('');
 
@@ -52,10 +55,14 @@ export class NotesComponent implements OnInit {
   protected readonly filteredNotes = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
     const items = this.notes();
-    if (!query) {
-      return items;
-    }
-    return items.filter((note) => note.content.toLowerCase().includes(query));
+    const order = this.sortOrder();
+    const matches = items.filter((note) => note.content.toLowerCase().includes(query));
+    const timestamp = (note: Note) => Date.parse(
+      order === 'updated' ? note.updated_at ?? note.created_at : note.created_at,
+    );
+    return matches.sort((a, b) => order === 'oldest'
+      ? timestamp(a) - timestamp(b)
+      : timestamp(b) - timestamp(a));
   });
 
   protected readonly noteCount = computed(() => this.notes().length);
@@ -78,6 +85,12 @@ export class NotesComponent implements OnInit {
     }
   }
 
+  protected onSortChange(value: string): void {
+    if (value === 'newest' || value === 'oldest' || value === 'updated') {
+      this.sortOrder.set(value);
+    }
+  }
+
   protected onSearchInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     this.searchQuery.set(input.value);
@@ -97,7 +110,7 @@ export class NotesComponent implements OnInit {
   }
 
   protected startEdit(note: Note): void {
-    if (note.pending || this.isUpdating()) {
+    if (note.pending || this.isUpdating() || !this.mayDiscardEdit()) {
       return;
     }
 
@@ -115,8 +128,14 @@ export class NotesComponent implements OnInit {
     }
   }
 
+  private mayDiscardEdit(): boolean {
+    const original = this.notes().find((note) => note.id === this.editingNoteId());
+    return !original || this.editContent().trim() === original.content.trim()
+      || window.confirm('Discard your unsaved changes?');
+  }
+
   protected cancelEdit(): void {
-    if (this.isUpdating()) {
+    if (this.isUpdating() || !this.mayDiscardEdit()) {
       return;
     }
 
@@ -160,15 +179,25 @@ export class NotesComponent implements OnInit {
     this.notesService.clearSuccess();
   }
 
-  protected deleteNote(note: Note): void {
-    if (note.pending || this.updatingId() === note.id) {
-      return;
+  protected requestDelete(note: Note, dialog: HTMLDialogElement, trigger: HTMLButtonElement): void {
+    if (note.pending || this.isUpdating() || this.deleteTarget()) return;
+    this.deleteTrigger = trigger;
+    this.deleteTarget.set(note);
+    dialog.showModal();
+  }
+
+  protected closeDelete(dialog: HTMLDialogElement, focusFallback: HTMLElement, confirmed = false): void {
+    const note = this.deleteTarget();
+    if (!note) return;
+    this.deleteTarget.set(null);
+    dialog.close();
+    if (confirmed) {
+      void this.notesService.remove(note.id);
+      focusFallback.focus();
+    } else {
+      this.deleteTrigger?.focus();
     }
-    if (this.editingNoteId() === note.id) {
-      this.editingNoteId.set(null);
-      this.editContent.set('');
-    }
-    void this.notesService.remove(note.id);
+    this.deleteTrigger = undefined;
   }
 
   protected retryLoad(): void {
@@ -180,10 +209,10 @@ export class NotesComponent implements OnInit {
     if (Number.isNaN(date.getTime())) {
       return '';
     }
-    return date.toLocaleString(undefined, {
+    return date.toLocaleString('en-GB', {
       month: 'short',
       day: 'numeric',
-      hour: 'numeric',
+      hour: '2-digit',
       minute: '2-digit',
     });
   }

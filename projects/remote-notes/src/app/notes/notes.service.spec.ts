@@ -179,4 +179,18 @@ describe('NotesService', () => {
     expect(service.error()).toBe('Note not found');
     expect(service.notes()).toEqual([originalNote]);
   });
+  it('restores an optimistically removed note on failure and ignores duplicate requests', async () => {
+    const note = { id: 'one', content: 'Keep me', created_at: '2026-12-01', updated_at: null };
+    const requests = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json([note]))
+      .mockResolvedValueOnce(Response.json({ error: 'Delete failed' }, { status: 500 }));
+    await service.load();
+    const deletion = service.remove(note.id);
+    expect(service.notes()).toEqual([]);
+    await service.remove(note.id);
+    await deletion;
+    expect(requests).toHaveBeenCalledTimes(2);
+    expect(service.notes()).toEqual([note]);
+    expect(service.error()).toBe('Delete failed');
+  });
 });

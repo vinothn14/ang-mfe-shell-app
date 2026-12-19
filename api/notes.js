@@ -61,7 +61,7 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const r = await supabase(
-        `notes?workspace_id=eq.${workspaceId}&select=id,content,created_at&order=created_at.desc&limit=${MAX_NOTES_PER_WORKSPACE}`
+        `notes?workspace_id=eq.${workspaceId}&select=id,content,created_at,updated_at&order=created_at.desc&limit=${MAX_NOTES_PER_WORKSPACE}`
       );
       if (!r.ok) throw new Error(`Supabase ${r.status}`);
       return res.status(200).json(await r.json());
@@ -82,7 +82,7 @@ module.exports = async function handler(req, res) {
         return res.status(409).json({ error: 'Note limit reached. Delete one first.' });
       }
 
-      const r = await supabase('notes?select=id,content,created_at', {
+      const r = await supabase('notes?select=id,content,created_at,updated_at', {
         method: 'POST',
         headers: { Prefer: 'return=representation' },
         body: JSON.stringify({ workspace_id: workspaceId, content }),
@@ -104,7 +104,7 @@ module.exports = async function handler(req, res) {
       }
 
       const r = await supabase(
-        `notes?id=eq.${id}&workspace_id=eq.${workspaceId}&select=id,content,created_at`,
+        `notes?id=eq.${id}&workspace_id=eq.${workspaceId}&select=id,content,created_at,updated_at`,
         {
           method: 'PATCH',
           headers: { Prefer: 'return=representation' },

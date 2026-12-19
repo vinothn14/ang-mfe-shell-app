@@ -178,6 +178,19 @@
 }
 
 .search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  input { flex: 1 1 12rem; min-width: 0; }
+  select {
+    padding: 0.5rem;
+    font: inherit;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    color: #4338ca;
+    background: white;
+  }
   margin-bottom: 1rem;
 }
 
@@ -270,6 +283,7 @@
 
 .note-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   font-size: 0.75rem;
@@ -358,3 +372,17 @@
   white-space: nowrap;
   border: 0;
 }
+
+dialog {
+  width: min(24rem, 80vw);
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  color: #0f172a;
+
+  &::backdrop { background: rgb(15 23 42 / 45%); }
+  h3 { margin-top: 0; }
+  p { overflow-wrap: anywhere; }
+}
+
+.note-meta details { font-size: 0.8rem; }
+.note-meta summary { cursor: pointer; }

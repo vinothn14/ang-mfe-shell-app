@@ -1,3 +1,3 @@
 export const environment = {
-  notesApiUrl: 'https://ang-mfe-shell-app-remote-notes.vercel.app/api/notes',
+  notesApiUrl: 'http://127.0.0.1:4300/api/notes',
 } as const;

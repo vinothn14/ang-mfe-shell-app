@@ -5,6 +5,7 @@ export interface Note {
   id: string;
   content: string;
   created_at: string;
+  updated_at?: string | null;
   pending?: boolean;
 }
 
@@ -24,6 +25,7 @@ export class NotesService {
   private readonly _success = signal<string | null>(null);
   private readonly _saving = signal(false);
   private readonly _updatingId = signal<string | null>(null);
+  private readonly deletingIds = new Set<string>();
   private successTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly notes = this._notes.asReadonly();
@@ -76,6 +78,7 @@ export class NotesService {
       id: tempId,
       content: trimmed,
       created_at: new Date().toISOString(),
+      updated_at: null,
       pending: true,
     };
 
@@ -110,7 +113,7 @@ export class NotesService {
   }
 
   async remove(id: string): Promise<void> {
-    if (id.startsWith('tmp-')) {
+    if (id.startsWith('tmp-') || this.deletingIds.has(id) || this._updatingId() === id) {
       return;
     }
 
@@ -120,6 +123,7 @@ export class NotesService {
       return;
     }
 
+    this.deletingIds.add(id);
     const target = current[originalIndex];
     this._error.set(null);
     this.clearSuccess();
@@ -147,11 +151,13 @@ export class NotesService {
         return restored;
       });
       this._error.set(this.toReadableError(err, 'Failed to delete note.'));
+    } finally {
+      this.deletingIds.delete(id);
     }
   }
 
   async update(id: string, content: string): Promise<boolean> {
-    if (id.startsWith('tmp-')) {
+    if (id.startsWith('tmp-') || this.deletingIds.has(id) || this._updatingId() !== null) {
       return false;
     }
 

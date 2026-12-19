@@ -64,6 +64,7 @@
   <div class="search-row">
     <label class="sr-only" for="notes-search-input">Search notes</label>
     <input
+      #searchInput
       id="notes-search-input"
       type="search"
       class="search-input"
@@ -72,6 +73,12 @@
       (input)="onSearchInput($event)"
       aria-label="Search notes"
     />
+    <select #sort aria-label="Sort notes" [value]="sortOrder()"
+      (change)="onSortChange(sort.value)">
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+      <option value="updated">Recently updated</option>
+    </select>
   </div>
 
   @if (loading()) {
@@ -138,9 +145,15 @@
                 @if (note.pending) {
                   <span class="pending-badge" aria-live="polite">saving...</span>
                 } @else {
-                  <time class="note-time" [attr.datetime]="note.created_at">
-                    {{ formatTimestamp(note.created_at) }}
+                  <time class="note-time" [attr.datetime]="note.updated_at ?? note.created_at">
+                    {{ note.updated_at ? 'Edited ' : '' }}{{ formatTimestamp(note.updated_at ?? note.created_at) }}
                   </time>
+                  @if (note.updated_at) {
+                    <details>
+                      <summary>Created</summary>
+                      <time [attr.datetime]="note.created_at">{{ formatTimestamp(note.created_at) }}</time>
+                    </details>
+                  }
                 }
               </div>
             </div>
@@ -171,8 +184,9 @@
               <button
                 type="button"
                 class="btn-delete"
-                [disabled]="note.pending || updatingId() === note.id"
-                (click)="deleteNote(note)"
+                [disabled]="note.pending || isUpdating()"
+                #deleteButton
+                (click)="requestDelete(note, deleteDialog, deleteButton)"
                 [attr.aria-label]="'Delete note: ' + note.content"
               >
                 Delete
@@ -183,4 +197,13 @@
       }
     </ul>
   }
+  <dialog #deleteDialog aria-labelledby="delete-note-title" aria-describedby="delete-note-preview"
+    (cancel)="$event.preventDefault(); closeDelete(deleteDialog, searchInput)">
+    <h3 id="delete-note-title">Delete this note?</h3>
+    <p id="delete-note-preview">{{ deleteTarget()?.content }}</p>
+    <div class="edit-actions">
+      <button type="button" class="btn-cancel" autofocus (click)="closeDelete(deleteDialog, searchInput)">Cancel</button>
+      <button type="button" class="btn-delete" (click)="closeDelete(deleteDialog, searchInput, true)">Delete</button>
+    </div>
+  </dialog>
 </section>
