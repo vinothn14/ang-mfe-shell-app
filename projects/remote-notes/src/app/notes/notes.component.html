@@ -145,14 +145,14 @@
                 @if (note.pending) {
                   <span class="pending-badge" aria-live="polite">saving...</span>
                 } @else {
-                  <time class="note-time" [attr.datetime]="note.updated_at ?? note.created_at">
-                    {{ note.updated_at ? 'Edited ' : '' }}{{ formatTimestamp(note.updated_at ?? note.created_at) }}
+                  <time [attr.datetime]="note.created_at">
+                    Created {{ formatTimestamp(note.created_at) }}
                   </time>
-                  @if (note.updated_at) {
-                    <details>
-                      <summary>Created</summary>
-                      <time [attr.datetime]="note.created_at">{{ formatTimestamp(note.created_at) }}</time>
-                    </details>
+                  @if (note.updated_at; as updatedAt) {
+                    <span class="edited-meta">
+                      <span aria-hidden="true">&middot;</span>
+                      <time [attr.datetime]="updatedAt">Edited {{ formatTimestamp(updatedAt) }}</time>
+                    </span>
                   }
                 }
               </div>

@@ -130,8 +130,13 @@ describe('NotesComponent (Edit Note)', () => {
 
     expect(host.querySelector('.edit-textarea')).toBeNull();
     expect(host.querySelector('.note-text')?.textContent).toBe(updatedNote.content);
-    expect(host.querySelector('.note-time')?.textContent?.trim()).toBe('Edited 19 Dec, 18:45');
-    expect(host.querySelector('details time')?.textContent).toBe('12 Dec, 14:12');
+    const times = Array.from(host.querySelectorAll<HTMLTimeElement>('.note-meta time'));
+    expect(times.map(time => [time.textContent.trim(), time.dateTime])).toEqual([
+      ['Created 12 Dec, 14:12', initialNote.created_at],
+      ['Edited 19 Dec, 18:45', updatedNote.updated_at],
+    ]);
+    expect(host.querySelector('.note-meta [aria-hidden="true"]')?.textContent).toBe('·');
+    expect(host.querySelector('.note-meta details')).toBeNull();
     expect(host.querySelector('.success-text')?.textContent).toBe('Note updated.');
   });
 
@@ -158,7 +163,9 @@ describe('NotesComponent (Edit Note)', () => {
     expect(host.querySelector('.error-text')?.textContent).toBe('Server error');
   });
   it('shows the creation date for an unedited note and exits a clean editor without prompting', () => {
-    expect(host.querySelector('.note-time')?.textContent?.trim()).toBe('12 Dec, 14:12');
+    const metadata = host.querySelector('.note-meta');
+    expect(metadata?.textContent?.trim()).toBe('Created 12 Dec, 14:12');
+    expect(metadata?.querySelector('time')?.dateTime).toBe(initialNote.created_at);
     const confirm = vi.spyOn(window, 'confirm');
     openEditor();
     host.querySelector<HTMLButtonElement>('.edit-form .btn-cancel')!.click();
