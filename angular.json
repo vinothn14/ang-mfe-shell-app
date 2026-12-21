@@ -30,6 +30,9 @@
 						"development": {
 							"target": "shell:esbuild:development",
 							"dev": true
+						},
+						"vercel": {
+							"target": "shell:esbuild:vercel"
 						}
 					},
 					"defaultConfiguration": "production"
@@ -94,6 +97,27 @@
 									"with": "projects/shell/src/environments/environment.development.ts"
 								}
 							]
+						},
+						"vercel": {
+							"budgets": [
+								{
+									"type": "initial",
+									"maximumWarning": "500kB",
+									"maximumError": "1MB"
+								},
+								{
+									"type": "anyComponentStyle",
+									"maximumWarning": "4kB",
+									"maximumError": "8kB"
+								}
+							],
+							"outputHashing": "all",
+							"fileReplacements": [
+								{
+									"replace": "projects/shell/src/environments/environment.ts",
+									"with": "projects/shell/src/environments/environment.vercel.ts"
+								}
+							]
 						}
 					},
 					"defaultConfiguration": "production"
@@ -139,6 +163,9 @@
 						"development": {
 							"target": "remote-notes:esbuild:development",
 							"dev": true
+						},
+						"vercel": {
+							"target": "remote-notes:esbuild:production"
 						}
 					},
 					"defaultConfiguration": "production"

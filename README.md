@@ -35,7 +35,23 @@ Minimal Angular 22 multi-project Micro-Frontend workspace using `@angular-archit
 
 4. Open the shell Notes route and check the browser Network panel. A successful `GET /api/notes` with an empty array means that workspace has no notes. A failed request shows an error banner and needs separate investigation. The remote runs in the embedding page's origin: the shell on 4200, the standalone page on 4201, and production each have their own `notes_workspace_id` in local storage. Reloading the same origin normally reuses its workspace.
 
-## Production Build
+## Builds and telemetry
+
+Only the shell sends `mfe_load`, once after each successful Notes mount. The Angular build selects the telemetry endpoint independently of the hostname used to choose the federation manifest.
+
+| Environment | Shell command | Telemetry endpoint |
+| --- | --- | --- |
+| Development | `npm run start:shell` | `https://vinothn14.vercel.app/api/telemetry` |
+| Vercel | `npm run build:shell:vercel` | `https://vinothn14.vercel.app/api/telemetry` |
+| Production (Netlify) | `npm run build:shell` | `https://vinothn14.netlify.app/api/telemetry` |
+
+The Vercel shell build replaces `environment.ts` with `environment.vercel.ts` and keeps production optimizations, budgets and output hashing. The Vercel Notes build reuses the production esbuild target. Both hosted builds use the existing deployed Notes API.
+
+### Netlify
+
+Use the repository root, run `npm run build:shell` and publish `dist/shell/browser`. Configure a fallback rewrite from `/*` to `/index.html` with status 200 for client-side routes. Keep the deployed Vercel remote in the production manifest and include the Netlify shell origin in the Notes API's `ALLOWED_ORIGINS`.
+
+To build both applications locally with their default production settings, run
 
 ```bash
 npm run build:all
@@ -47,19 +63,19 @@ Outputs are generated in:
 
 ## Vercel Deployment (Two Projects from One Repository)
 
-Create two separate Vercel projects pointing to this same Git repository, using the exact settings below so there are zero relative-path 404 issues:
+Use two Vercel projects on `main`. Set the build command and output directory in each project's settings. With the repository root selected, explicitly select the corresponding nested configuration file or pass its path to the Vercel CLI with `--local-config`. The two files are project-specific.
 
 ### 1. Remote Project (`ang-mfe-remote-notes`)
 - **Framework Preset**: Other
 - **Root Directory**: *(leave blank at repository root)*
-- **Build Command**: `npm run build:remote`
+- **Build Command**: `npm run build:remote:vercel`
 - **Output Directory**: `dist/remote-notes/browser`
 - **Config Reference**: [`projects/remote-notes/vercel.json`](projects/remote-notes/vercel.json) (CORS headers for `remoteEntry.json` & ESM chunks, `no-cache` on `/remoteEntry.json`, and SPA rewrite to `/index.html`)
 
 ### 2. Shell Project (`ang-mfe-shell-app`)
 - **Framework Preset**: Other
 - **Root Directory**: *(leave blank at repository root)*
-- **Build Command**: `npm run build:shell`
+- **Build Command**: `npm run build:shell:vercel`
 - **Output Directory**: `dist/shell/browser`
 - **Config Reference**: [`projects/shell/vercel.json`](projects/shell/vercel.json) (SPA rewrite `/(.*)` -> `/index.html` so refreshing `/notes` never returns 404)
 
@@ -96,6 +112,8 @@ The API expects an existing `public.notes` table with a database-generated UUID 
 
 ### Local validation
 
-Run `npm test -- --watch=false` for both Angular applications, `node --test tests/notes-api.test.cjs` for workspace isolation, and `npm run build:all` for both production bundles. The tests mock the network and run without Supabase credentials.
+Run `npm test -- --watch=false` for both Angular applications and `node --test tests/*.test.cjs` for workspace isolation and build environment checks. The tests run without Supabase credentials.
+
+To verify telemetry offline, build the shell for development with `npm run build:shell -- --configuration development`, then run each hosted shell command above. After each build, search the JavaScript files in `dist/shell/browser` for `/api/telemetry` before the next build overwrites them. Only the matching URL should appear. The remote browser bundles should contain neither `/api/telemetry` nor `mfe_load`.
 
 For a browser check, start both applications with `npm run start:all` and open `http://localhost:4200/notes`. Keep the local backend running against a development database. Create a note, edit it, and expand **Created** to see its original timestamp. Check search with each sort option, decline a dirty edit switch, and dismiss a delete with Escape before confirming a deletion. Use a separate browser profile to verify workspace separation.

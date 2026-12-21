@@ -13,6 +13,8 @@
     "start:all": "concurrently \"npm run start:remote\" \"npm run start:shell\"",
     "build:shell": "ng build shell",
     "build:remote": "ng build remote-notes",
+    "build:shell:vercel": "ng build shell --configuration vercel",
+    "build:remote:vercel": "ng build remote-notes --configuration vercel",
     "build:all": "npm run build:remote && npm run build:shell"
   },
   "private": true,

@@ -1,4 +1,5 @@
 {
+  "buildCommand": "npm run build:remote:vercel",
   "headers": [
     {
       "source": "/((?!api/).*)",
