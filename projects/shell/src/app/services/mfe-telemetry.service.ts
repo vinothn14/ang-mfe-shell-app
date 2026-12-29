@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 
 export interface MfeLoadMetrics {
-  path: string;
+  path: 'remote-notes';
   totalMs: number;
   moduleLoadMs: number;
   mountMs: number;
@@ -18,9 +19,11 @@ export interface MfeTelemetryPayload {
 
 @Injectable({ providedIn: 'root' })
 export class MfeTelemetryService {
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
   reportMfeLoad(metrics: MfeLoadMetrics): void {
     const endpoint = environment.telemetryApiUrl;
-    if (!endpoint || typeof fetch !== 'function') {
+    if (!this.isBrowser || !endpoint || typeof fetch !== 'function') {
       return;
     }
 
@@ -40,6 +43,8 @@ export class MfeTelemetryService {
     try {
       void fetch(endpoint, {
         method: 'POST',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
         keepalive: true,
